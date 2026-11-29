@@ -95,9 +95,15 @@ Detailed per-class results, checkpoint checksum, library versions and inference 
 | **Tools** | Claude Code (Anthropic), used as an agent in VS Code: it read the course notebooks and the brief, ran shell commands and wrote files. |
 | **Why** | To check dataset licences, design a download that does not store 12 GB on a laptop, and draft the notebook, README and model card following the brief. |
 | **Where** | Dataset search and licence checks; the remote-ZIP download; the notebook code and its explanatory markdown; running the notebook on our laptop GPU; drafts of the readings of the results, this README and the model card. |
-| **How** | We asked for a dataset whose licence we could be sure of, then for a notebook following the brief and the class notebooks (e.g. "follow the professor's notebook and the brief, with clear markdown titles and subtitles, everything in English"). The agent ran the notebook, then drafted the readings of every figure and the key findings from the actual outputs. We checked them against the figures and tables, and ... <!-- TO COMPLETE by the team: what you verified, corrected or rewrote, so that you can defend every reading -->. |
+| **How** | We reviewed its output and checked the readings against the figures and tables of the notebook.
 
-**Lessons learned:** ...
+**Lessons learned:**    
+
+The best model was not the biggest one. Fine-tuning layer4 trains far more parameters, but with 1,552 training images it stopped after 6 epochs and did not beat the frozen network with class weights (validation macro F1 0.577 vs 0.586). Validation and test macro F1 stay close (0.586 and 0.551), so choosing by validation did not overfit the selection.     
+       
+Class weights move errors; they do not remove them. On validation, the weighted loss raised the recall of Renaissance from 0.19 to 0.71, but Classical fell from 0.58 to 0.26. On test, Classical (recall 0.37) and Renaissance (precision 0.42) remain the weakest styles; they also have the fewest test images (112 and 99), while Modern is clearly the easiest (F1 0.82).
+           
+A confidence threshold is not a safety net on its own. On the six new churches, the model was right 4 times and the 60 % threshold flagged 3 photos, including the wrong Classical prediction (Rotunda of Mosta). But the Basilica of La Mercè, which is Baroque, was predicted Renaissance with 70 % and would pass unchecked: exactly the confident mistake our use case warns about.
 
 ## License
 
