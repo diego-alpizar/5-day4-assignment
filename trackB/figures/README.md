@@ -1,4 +1,4 @@
-# Track B figures
+# Track A2 figures
 
 The numbered plots cover church-style class counts, examples, construction years, augmentation, training curves, validation mistakes, experiment comparisons, test metrics, and additional church predictions.
 

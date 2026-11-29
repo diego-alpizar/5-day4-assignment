@@ -1,4 +1,6 @@
-# Track A — Melbourne house-price modelling
+# Track A1 — Melbourne house-price modelling
+
+> **Extra work, not part of the Day 4 submission.** The submission is the church style classifier (Track A2), documented in [trackB/README.md](../trackB/README.md). The folder is still named `trackA/`.
 
 This track contains data cleaning, exploratory analysis, supervised regression comparisons, and a PyTorch multilayer perceptron for Melbourne house prices. The regression target is `log10(Price)`; predictions must be converted with `10 ** prediction` to return prices in AUD.
 
@@ -10,11 +12,11 @@ This track contains data cleaning, exploratory analysis, supervised regression c
 | [data/](data/) | `melbourne_house_prices.csv` and `melbourne_house_prices_clean.csv` |
 | [figures/](figures/) | Missing values, outlier treatment, distributions, geographical comparisons, correlations, and regression evaluation |
 | [models/README.md](models/README.md) | Saved regression pipelines, MLP checkpoint, and preprocessing details |
-| [requirements.txt](requirements.txt) | Track A dependencies |
+| [requirements.txt](requirements.txt) | Track A1 dependencies |
 
 ## Run
 
-From the repository root, activate the existing `.venv` and install `python -m pip install -r trackA/requirements.txt`. Open the notebook and select that environment as its kernel. Its setup cell resolves the Track A folder whether the working directory is the repository root, `trackA/`, or `trackA/notebook/`.
+From the repository root, activate the existing `.venv` and install `python -m pip install -r trackA/requirements.txt`. Open the notebook and select that environment as its kernel. Its setup cell resolves the `trackA/` folder whether the working directory is the repository root, `trackA/`, or `trackA/notebook/`.
 
 The raw and cleaned CSV files and saved models are already present locally. Running all notebook cells repeats cleaning and training and can overwrite generated CSVs, plots, and model files. Reading the saved notebook outputs does not require training. Training and evaluation use the feature engineering and preprocessing defined in the notebook; a saved model does not accept arbitrary raw columns without those steps.
 
