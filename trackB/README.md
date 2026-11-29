@@ -2,7 +2,7 @@
 
 **Team 5:** Soumyajyoti Datta, Sindhuja Davuluri, Breno Sader, Diego Alpízar
 **Course:** AI Methods I – Day 4: Neural networks and computer vision (IAAC MaAI 2026/27)
-**Track:** B — church style classifier (pretrained CNN)
+**Track:** A2 — image classifier with a pretrained CNN (church style classifier). This is the team's Day 4 submission; the folder is still named `trackB/`.
 **Model on Hugging Face:** https://huggingface.co/iaac-maai/day4_team5_church_style_classifier
 
 ![What the model does: test images with the true and predicted style](figures/12_test_predictions.png)
@@ -25,7 +25,7 @@ The notebook downloads only the images it needs: it reads the 12.4 GB ZIP on Zen
 
 The [public dataset page](https://zenodo.org/records/5166987) and [direct file links in the model card](models/README.md#download-the-dataset-when-needed) were verified on 14 November 2026. Dataset downloads are needed for training or evaluation; prediction on your own image requires the trained checkpoint and class labels, not the training dataset. The trained `model.pt` and class labels are available in the Hugging Face repository.
 
-## Track B structure
+## Track A2 structure
 
 Paths below are relative to `trackB/`. The shared environment, repository index, and code licence are at the repository root.
 
