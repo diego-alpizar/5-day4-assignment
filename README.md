@@ -40,10 +40,10 @@ python -m pip install -r trackB/requirements.txt
 
 The root `requirements.txt` includes both tracks. Each notebook resolves its own track folder when launched from the repository root, its track folder, or its notebook directory. Existing outputs and trained model files were preserved during organisation; neither model needs retraining because files moved.
 
-The church classifier is published on [Hugging Face](https://huggingface.co/iaac-maai/day4_team5_church_style_classifier). From the repository root, predict using the local checkpoint without downloading the training images:
+The church classifier is published on [Hugging Face](https://huggingface.co/iaac-maai/day4_team5_church_style_classifier). From the repository root, predict on your own photo without downloading the training images (the script fetches `model.pt` and `classes.json` from Hugging Face):
 
 ```bash
-python trackB/models/predict.py "path/to/church.jpg" --model-dir trackB/models
+python trackB/models/predict.py "path/to/church.jpg"
 ```
 
 Downloaded data, caches, and model weights are excluded from new Git additions by `.gitignore`. They remain available in the local track folders. Code uses the [MIT licence](LICENSE); datasets and photographs retain their own licences, described in the track documentation.

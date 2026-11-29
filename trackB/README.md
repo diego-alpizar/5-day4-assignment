@@ -50,7 +50,7 @@ pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytor
 pip install -r trackB/requirements.txt
 ```
 
-Open `trackB/notebook/neural_network.ipynb` from the repository root, select the `.venv` kernel and run all cells. The first run downloads about 3.5 GB once (about 20 minutes: Zenodo allows 133 requests per minute). The exported checkpoint was trained on **NVIDIA GeForce RTX 4070 Laptop GPU**; see `models/run_metadata.json` for run details. Without a GPU, the notebook sets `TRAIN = False` and uses the published weights from Hugging Face.
+Open `trackB/notebook/neural_network.ipynb` from the repository root, select the `.venv` kernel and run all cells. The first run downloads about 3.5 GB once (about 20 minutes: Zenodo allows 133 requests per minute). The exported checkpoint was trained on **NVIDIA GeForce RTX 4070 Laptop GPU**; the three training runs took about **2 minutes in total** (0.9, 0.9 and 0.3 minutes, see `models/experiments.csv`), so the image download is by far the slowest step. See `models/run_metadata.json` for run details. Without a GPU, the notebook sets `TRAIN = False` and uses the published weights from Hugging Face.
 
 ## Approach
 
@@ -76,8 +76,10 @@ The checkpoint was trained again because the earlier weights were unavailable. T
 | macro F1 | 0.053 | 0.551 |
 
 ![Training curves](figures/08_experiment_curves.png)
+*Training and validation curves of the three experiments. The two frozen runs keep training and validation close (validation accuracy around 0.55–0.60, far above the majority baseline). Fine-tuning `layer4` (epochs 18–23) overfits quickly: training accuracy climbs towards 0.95 while the validation loss rises from about 1.1 to 1.3, so early stopping ends it after 6 epochs.*
 
 ![Test confusion matrix](figures/11_confusion_matrix_test.png)
+*Test confusion matrix (rows: true style). Modern is the easiest style (107 of 127 correct). The biggest confusion is between the two medieval styles: 34 Gothic churches are predicted Romanesque and 25 Romanesque churches Gothic. Baroque, Classical and Renaissance also mix with each other (e.g. 26 Baroque and 23 Classical churches predicted Renaissance), which matches styles that share columns, domes and pediments.*
 
 Detailed per-class results, checkpoint checksum, library versions and inference instructions are in the [model card](models/README.md).
 
@@ -95,9 +97,14 @@ Detailed per-class results, checkpoint checksum, library versions and inference 
 | **Tools** | Claude Code (Anthropic), used as an agent in VS Code: it read the course notebooks and the brief, ran shell commands and wrote files. |
 | **Why** | To check dataset licences, design a download that does not store 12 GB on a laptop, and draft the notebook, README and model card following the brief. |
 | **Where** | Dataset search and licence checks; the remote-ZIP download; the notebook code and its explanatory markdown; running the notebook on our laptop GPU; drafts of the readings of the results, this README and the model card. |
-| **How** | We asked for a dataset whose licence we could be sure of, then for a notebook following the brief and the class notebooks (e.g. "follow the professor's notebook and the brief, with clear markdown titles and subtitles, everything in English"). The agent ran the notebook, then drafted the readings of every figure and the key findings from the actual outputs. We checked them against the figures and tables, and ... <!-- TO COMPLETE by the team: what you verified, corrected or rewrote, so that you can defend every reading -->. |
+| **How** | We asked for a dataset whose licence we could be sure of, then for a notebook following the brief and the class notebooks (e.g. "follow the professor's notebook and the brief, with clear markdown titles and subtitles, everything in English"). The agent ran the notebook, then drafted the readings of every figure and the key findings from the actual outputs. We checked them against the figures and tables. When the checkpoint had to be retrained because the earlier weights were unavailable, every number and caption changed, so we rewrote them from the new outputs; for example, the caption of the prediction gallery no longer describes individual mistakes and now states that the images were sampled for illustration. After the course review, the agent cross-checked every metric in this README against `models/run_metadata.json` and `models/experiments.csv`, and we corrected the track names and the root README that the review flagged. |
 
-**Lessons learned:** ...
+**Lessons learned:**
+
+- **The best model was not the biggest one.** Fine-tuning `layer4` trains far more parameters, but with 1,552 training images it stopped after 6 epochs and did not beat the frozen network with class weights (validation macro F1 0.577 vs 0.586). Validation and test macro F1 stay close (0.586 and 0.551), so choosing by validation did not overfit the selection.
+- **Class weights move errors; they do not remove them.** On validation, the weighted loss raised the recall of Renaissance from 0.19 to 0.71, but Classical fell from 0.58 to 0.26. On test, Classical (recall 0.37) and Renaissance (precision 0.42) remain the weakest styles; they also have the fewest test images (112 and 99), while Modern is clearly the easiest (F1 0.82).
+- **A confidence threshold is not a safety net on its own.** On the six new churches, the model was right 4 times and the 60 % threshold flagged 3 photos, including the wrong Classical prediction (Rotunda of Mosta). But the Basilica of La Mercè, which is Baroque, was predicted Renaissance with 70 % and would pass unchecked: exactly the confident mistake our use case warns about.
+- **AI tools:** the agent was fast at the repetitive code (remote download, data loading, training loop, figure export), but every reading had to be checked against the outputs and rewritten after retraining, and it did not follow the course conventions (track names, root README, re-running notebooks) unless they were in the prompt.
 
 ## License
 
@@ -105,4 +112,4 @@ Code released under the [MIT License](../LICENSE). The model is released under t
 
 ## Predict without the dataset
 
-From the repository root, run `python trackB/models/predict.py "path/to/church.jpg" --model-dir trackB/models`. The trained weights and class labels are already present locally. See the [model card](models/README.md) for installation, online downloads, offline prediction, and retraining instructions.
+The trained weights (`model.pt`) are not committed to GitHub; they live on [Hugging Face](https://huggingface.co/iaac-maai/day4_team5_church_style_classifier). From the repository root, run `python trackB/models/predict.py "path/to/church.jpg"`: the script downloads `model.pt` and `classes.json` from Hugging Face (needs `huggingface_hub`). To predict offline, put `model.pt` and `classes.json` in a folder and add `--model-dir <folder>`. See the [model card](models/README.md) for installation, online downloads, offline prediction, and retraining instructions.
